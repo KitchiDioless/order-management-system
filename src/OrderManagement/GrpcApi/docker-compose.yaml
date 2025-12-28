@@ -1,0 +1,53 @@
+services:
+  postgres-config:
+    image: postgres:latest
+    container_name: grpc-api-config-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
+    networks:
+      - grpc-api-network
+    volumes:
+      - postgres-config-data:/var/lib/postgresql/data
+
+  postgres-orders:
+    image: postgres:latest
+    container_name: grpc-api-orders-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ordersdb
+    ports:
+      - "5434:5432"
+    restart: unless-stopped
+    networks:
+      - grpc-api-network
+    volumes:
+      - postgres-orders-data:/var/lib/postgresql/data
+
+  configuration-service:
+    image: ghcr.io/is-csms-y26/lab-2-tools:master
+    platform: linux/amd64
+    container_name: grpc-api-configuration-service
+    networks:
+      - grpc-api-network
+    depends_on:
+      - postgres-config
+    ports:
+      - '8081:8080'
+    environment:
+      Persistence__Postgres__Host: postgres-config
+
+networks:
+  grpc-api-network:
+    driver: bridge
+
+volumes:
+  postgres-config-data:
+  postgres-orders-data:
+
+

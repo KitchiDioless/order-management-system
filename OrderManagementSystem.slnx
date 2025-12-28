@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/common/" />
+  <Folder Name="/src/" />
+  <Folder Name="/src/Configurations/">
+    <Project Path="src/Configurations/Configurations/Configurations.csproj" Id="1a3490a6-a15b-47f3-9e7f-a5bef07f3758" />
+    <Project Path="src/Configurations/Models/Models.csproj" Id="38f624f0-215c-479f-8526-1eba1cc2ded5" />
+    <Project Path="src/Configurations/Client/Client.csproj" />
+  </Folder>
+  <Folder Name="/src/OrderManagement/">
+    <Project Path="src/OrderManagement/GrpcApi/GrpcApi.csproj" />
+    <Project Path="src/OrderManagement/HttpGateway/HttpGateway.csproj" />
+    <Project Path="src/OrderManagement/ProductService/ProductService.csproj" />
+    <Project Path="src/OrderManagement/KafkaHttpGateway/KafkaHttpGateway.csproj" />
+    <Project Path="src/OrderManagement/Kafka/Kafka.csproj" />
+    <Project Path="src/OrderManagement/KafkaGrpcApi/KafkaGrpcApi.csproj" />
+    <Project Path="src/OrderManagement/OrderService/OrderService.csproj" />
+  </Folder>
+</Solution>

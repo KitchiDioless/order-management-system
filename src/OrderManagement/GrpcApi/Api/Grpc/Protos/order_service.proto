@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "GrpcApi.Api.Grpc.Protos";
+
+package order_service;
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (OrderResponse);
+  rpc AddItemToOrder(AddItemToOrderRequest) returns (OrderItemResponse);
+  rpc RemoveItemFromOrder(RemoveItemFromOrderRequest) returns (google.protobuf.Empty);
+  rpc SubmitOrderForProcessing(SubmitOrderRequest) returns (google.protobuf.Empty);
+  rpc CompleteOrder(CompleteOrderRequest) returns (google.protobuf.Empty);
+  rpc CancelOrder(CancelOrderRequest) returns (google.protobuf.Empty);
+  rpc GetOrderHistory(GetOrderHistoryRequest) returns (OrderHistoryResponse);
+}
+
+service MerchandiseService {
+  rpc CreateProduct(CreateProductRequest) returns (ProductResponse);
+}
+
+enum OrderStateProto {
+  ORDER_STATE_UNSPECIFIED = 0;
+  ORDER_STATE_CREATED = 1;
+  ORDER_STATE_PROCESSING = 2;
+  ORDER_STATE_COMPLETED = 3;
+  ORDER_STATE_CANCELLED = 4;
+}
+
+enum OrderHistoryTypeProto {
+  ORDER_HISTORY_TYPE_UNSPECIFIED = 0;
+  ORDER_HISTORY_TYPE_CREATED = 1;
+  ORDER_HISTORY_TYPE_ITEM_ADDED = 2;
+  ORDER_HISTORY_TYPE_ITEM_REMOVED = 3;
+  ORDER_HISTORY_TYPE_PROCESSING = 4;
+  ORDER_HISTORY_TYPE_COMPLETED = 5;
+  ORDER_HISTORY_TYPE_CANCELED = 6;
+}
+
+message CreateOrderRequest {
+  OrderStateProto order_state = 1;
+  google.protobuf.Timestamp order_created_at = 2;
+  string order_created_by = 3;
+}
+
+message AddItemToOrderRequest {
+  int64 order_id = 1;
+  int64 product_id = 2;
+  int32 quantity = 3;
+}
+
+message RemoveItemFromOrderRequest {
+  int64 order_item_id = 1;
+}
+
+message SubmitOrderRequest {
+  int64 order_id = 1;
+}
+
+message CompleteOrderRequest {
+  int64 order_id = 1;
+}
+
+message CancelOrderRequest {
+  int64 order_id = 1;
+}
+
+message GetOrderHistoryRequest {
+  int64 order_id = 1;
+  OrderHistoryTypeProto kind = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message CreateProductRequest {
+  string product_name = 1;
+  double money = 2;
+}
+
+message OrderResponse {
+  int64 order_id = 1;
+  OrderStateProto order_state = 2;
+  google.protobuf.Timestamp order_created_at = 3;
+  string order_created_by = 4;
+  repeated OrderItemResponse items = 5;
+}
+
+message OrderItemResponse {
+  int64 order_item_id = 1;
+  int64 order_id = 2;
+  int64 product_id = 3;
+  int32 quantity = 4;
+}
+
+message ProductResponse {
+  int64 product_id = 1;
+  string product_name = 2;
+  double money = 3;
+}
+
+message OrderHistoryResponse {
+  repeated OrderHistoryLogResponse items = 1;
+  int64 total_count = 2;
+}
+
+message OrderHistoryLogResponse {
+  google.protobuf.Timestamp created_at = 1;
+  OrderHistoryTypeProto kind = 2;
+  string message = 3;
+}
+
+message ErrorResponse {
+  string error_code = 1;
+  string error_message = 2;
+  oneof error_details {
+    ValidationErrorDetails validation_error = 3;
+    NotFoundErrorDetails not_found_error = 4;
+    BusinessLogicErrorDetails business_logic_error = 5;
+  }
+}
+
+message ValidationErrorDetails {
+  repeated string field_errors = 1;
+}
+
+message NotFoundErrorDetails {
+  string resource_type = 1;
+  string resource_id = 2;
+}
+
+message BusinessLogicErrorDetails {
+  string reason = 1;
+}
+
